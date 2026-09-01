@@ -17,7 +17,8 @@ design is missing: a **knowledge** layer, a **taste** layer, and a **visual feed
 | 🎨 **Taste** | [`frontend-design`](https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design) (official Anthropic) | Forces a real aesthetic commitment before any CSS; kills "AI slop" defaults |
 | 🧩 **Components** | [`shadcn` MCP](https://ui.shadcn.com/docs/mcp) | Search/add production components by natural language |
 | 👁️ **Visual feedback** | [`@playwright/mcp`](https://github.com/microsoft/playwright-mcp) + [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Claude opens a real browser, screenshots, reads the console, exercises states, and fixes what it sees |
-| ✅ **Automated review** | `design-review` subagent + `/design-review` | 7-phase audit across viewports: WCAG AA, responsive, interaction states |
+| ✅ **Automated UI review** | `design-review` subagent + `/design-review` | 7-phase audit across viewports: WCAG AA, responsive, interaction states |
+| 🛡️ **Automated engineering review** | `master-engineer` subagent + `/full-stack-review` | Audits the layers under the UI: API/endpoint contract, request budget (no N+1, no unbounded lists), data-access performance, OWASP-aligned security, load resilience, delivery pipeline |
 
 ## Quickstart
 
@@ -51,9 +52,12 @@ iterate** → run `/design-review`. See `docs/WORKFLOW.md` for a full walkthroug
 ├── CLAUDE.md                     # The design loop Claude follows (the "brain")
 ├── .claude/
 │   ├── settings.json             # Enables the MCP servers + safe permissions
-│   ├── agents/design-review.md   # 7-phase design-review subagent
+│   ├── agents/
+│   │   ├── design-review.md      # 7-phase design-review subagent (UI layer)
+│   │   └── master-engineer.md    # 5-layer engineering review subagent (API/data/security/delivery)
 │   └── commands/
 │       ├── design-review.md      # /design-review — audit a URL/page
+│       ├── full-stack-review.md  # /full-stack-review — audit API/security/delivery
 │       └── design-plan.md        # /design-plan — generate a design system first
 ├── scripts/
 │   ├── setup.sh                  # Installs skills/plugins + Playwright chromium
