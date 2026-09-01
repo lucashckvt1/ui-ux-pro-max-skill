@@ -35,11 +35,19 @@ layer (what to build), a *taste* layer (making it distinctive), and a *feedback*
    see — z-index, animation timing, layout shift, overflow. This feedback loop is the whole
    point of the stack; a change you have not looked at is not finished.
 
-5. **REVIEW — `/design-review` (the `design-review` subagent).** Before you call a UI change
-   complete, run the design-review subagent. It drives Playwright across mobile→ultrawide
-   viewports, checks WCAG 2.1 AA (contrast, focus order, keyboard traps), responsive
-   integrity, and interaction states, and returns ranked findings. Fix Blocker/High
+5. **REVIEW THE UI — `/design-review` (the `design-review` subagent).** Before you call a UI
+   change complete, run the design-review subagent. It drives Playwright across
+   mobile→ultrawide viewports, checks WCAG 2.1 AA (contrast, focus order, keyboard traps),
+   responsive integrity, and interaction states, and returns ranked findings. Fix Blocker/High
    findings before finishing.
+
+6. **REVIEW EVERYTHING ELSE — `/full-stack-review` (the `master-engineer` subagent).** Before
+   you call a *feature* (not just a page) complete, run the master-engineer subagent on the
+   API/backend it talks to. It audits the endpoint contract and request budget (no N+1 calls,
+   no unbounded/unpaginated lists, no unnecessary polling), data-access performance, security
+   (OWASP-aligned: authz, injection, secrets, rate limiting), load resilience, and the delivery
+   pipeline — the layers `design-review` can't see because it only opens a browser. Fix
+   Blocker/High findings before finishing.
 
 ## Quality floor (never ship below this)
 
@@ -49,6 +57,10 @@ layer (what to build), a *taste* layer (making it distinctive), and a *feedback*
 - **Performant:** stable layout (no CLS from unsized media/fonts), lazy-load below-fold
   images, `font-display: swap`, avoid render-blocking. Check against the `web-vitals` domain.
 - **Intentional copy:** active voice, sentence case, name things by what users recognize.
+- **Request-safe:** no endpoint returns an unbounded list; no UI flow fires an unbounded number
+  of requests (N+1 fetches, unthrottled polling); expensive/auth endpoints are rate-limited.
+- **Secure by default:** every mutating endpoint re-checks permission server-side; no secret is
+  hardcoded or committed; user input is validated at the boundary and encoded on output.
 
 ## What's wired in this repo
 
@@ -58,7 +70,8 @@ layer (what to build), a *taste* layer (making it distinctive), and a *feedback*
 | Taste | `frontend-design` skill | installed via `scripts/setup.sh` (plugin) |
 | Component gen | `shadcn` MCP | `.mcp.json` |
 | Visual feedback | `@playwright/mcp` + `chrome-devtools-mcp` | `.mcp.json` |
-| Automated review | `design-review` subagent + `/design-review` command | `.claude/agents`, `.claude/commands` |
+| Automated UI review | `design-review` subagent + `/design-review` command | `.claude/agents`, `.claude/commands` |
+| Automated engineering review | `master-engineer` subagent + `/full-stack-review` command | `.claude/agents`, `.claude/commands` |
 | Standalone audit | `scripts/design-audit.mjs` (multi-viewport screenshots) | `scripts/`, CI in `.github/workflows` |
 
 See `docs/STACK.md` for why each tool is here, `docs/SETUP.md` to install, and

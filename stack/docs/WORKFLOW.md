@@ -59,6 +59,29 @@ What's working: type scale is consistent; recommended-plan emphasis is clear
 Claude fixes the High + Medium and the section is done — distinctive, responsive, accessible,
 and actually verified.
 
+### 6. Review the layers underneath (`/full-stack-review`) — for features, not just pages
+
+A pricing *section* is UI-only, but the moment it talks to an API (checkout, a plan-upgrade
+endpoint), run the engineering review too:
+
+```
+> /full-stack-review checkout API
+```
+
+The `master-engineer` subagent reads the route/controller and data-access code and returns:
+
+```
+Verdict: Ship with fixes
+Blockers: none
+High: POST /api/subscribe has no rate limit — a scripted retry loop can hammer the payment
+      provider; add a per-IP limiter.
+Medium: GET /api/plans is unpaginated; harmless today, but add a limit before it's a list of
+        1000s.
+What's working: subscribe endpoint re-validates the plan server-side, doesn't trust the client price.
+```
+
+Claude fixes the High before calling the feature (not just the page) done.
+
 ## The same loop for an existing site
 
 Point the tools at what's already deployed:
@@ -78,6 +101,8 @@ the stack into your own project.
 ## Rules of thumb
 
 - **Never report UI work "done" without step 4.** If you didn't look at it, it isn't finished.
+- **Never report a feature "done" without step 6 once it touches an API.** A page can be
+  pixel-perfect and still ship an endpoint that has no rate limit or leaks another user's data.
 - **Let `ui-ux-pro-max` set tokens, `frontend-design` set attitude.** Data for correctness,
   taste for distinctiveness.
 - **Blockers/High gate merging; Medium/Nit don't.** Keep momentum; don't bikeshed nitpicks.

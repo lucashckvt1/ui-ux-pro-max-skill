@@ -9,6 +9,7 @@ AI design fails in three predictable ways. Each layer of this stack fixes one.
 | Never sees the result → ships broken UI | Give the agent eyes | Playwright / Chrome DevTools MCP |
 | Reinventing primitives | Pull proven components | shadcn MCP |
 | "Looks fine to me" self-assessment | Independent, rigorous review | `design-review` subagent |
+| Endpoint that works in the demo, falls over/gets exploited in prod | Independent engineering review | `master-engineer` subagent |
 
 ## 🧠 Knowledge — `ui-ux-pro-max`
 
@@ -55,6 +56,17 @@ A senior-reviewer subagent (`.claude/agents/design-review.md`) that runs a 7-pha
 live page: interaction states, responsiveness across 6 viewport tiers, visual polish, WCAG 2.1
 AA, edge cases, and console health. Invoke with `/design-review <url>`. The heuristic subset
 also runs headless in CI via `scripts/design-audit.mjs`.
+
+## 🛡️ Automated engineering review — `master-engineer` subagent
+
+A principal-engineer subagent (`.claude/agents/master-engineer.md`) that reviews the layers
+`design-review` can't see because it only opens a browser: the API/endpoint contract and request
+budget (no N+1 client or server calls, no unbounded/unpaginated lists, no unnecessary polling),
+data-access performance, OWASP-aligned security (authz, injection, secrets, rate limiting),
+resilience under load (timeouts, retries, graceful degradation), and the delivery pipeline (CI
+gates, environment separation, rollback path). It reads real code and runs the project's own
+tooling (tests, linter, dependency audit) rather than assuming best practice. Invoke with
+`/full-stack-review [focus]`.
 
 ## Optional add-ons (not in default `.mcp.json`)
 
